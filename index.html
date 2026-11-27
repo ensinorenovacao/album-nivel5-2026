@@ -114,6 +114,16 @@ footer b{font-family:Unb;font-weight:700;display:block;font-size:15px;color:var(
 .dica{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;font-size:13px;background:rgba(10,20,51,.7);padding:6px 14px;border-radius:99px;pointer-events:none;transition:opacity .5s;white-space:nowrap}
 .aviso{position:fixed;z-index:60;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--cream);color:var(--navy2);font-weight:600;font-size:14.5px;padding:11px 18px;border-radius:99px;opacity:0;transition:.35s;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:90vw;text-align:center}
 .aviso.on{opacity:1;transform:translate(-50%,0)}
+.esc{min-height:100svh;display:flex;flex-direction:column;gap:14px;padding:max(22px,env(safe-area-inset-top)) 16px max(22px,env(safe-area-inset-bottom));max-width:1100px;margin:0 auto}
+.et{text-align:center;padding:8px 0 6px}.et img{margin:0 auto 12px}.et h1{font-size:clamp(34px,9.5vw,64px);font-weight:900;margin:12px 0 6px}.et h1 em{font-style:normal;color:var(--am)}.et p{margin:0;font-size:17px;opacity:.85}
+.ec{position:relative;flex:1;min-height:190px;border-radius:22px;overflow:hidden;isolation:isolate;text-align:left;opacity:0;animation:sobe .9s cubic-bezier(.2,.8,.2,1) forwards;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.ec img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;z-index:-2;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.ec:hover img,.ec:active img{transform:scale(1.06)}
+.ec::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,20,51,0) 35%,rgba(10,20,51,.9))}
+.ec span{position:absolute;left:18px;right:18px;bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ec b{font-family:Unb;font-weight:900;font-size:clamp(28px,8vw,44px)}
+.ec i{font-style:normal;display:inline-flex;align-items:center;gap:8px;font-family:Unb;font-weight:700;font-size:13px;background:var(--am);color:var(--navy2);padding:10px 16px;border-radius:99px;white-space:nowrap}
+@media(min-width:760px){.esc{flex-direction:row;flex-wrap:wrap;align-content:center}.et{flex:0 0 100%}.ec{min-height:420px;flex:1 1 40%}}
 #app{transition:opacity .35s}
 #app.troca{opacity:0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rev{opacity:1;transform:none}.entra>*{opacity:1;transform:none}html{scroll-behavior:auto}}
@@ -148,10 +158,17 @@ var D=window.DADOS, app=document.getElementById("app"), T, listas={}, reduz=matc
 var CORES=["var(--am)","var(--or)","var(--vd)","var(--az)"];
 var SETA='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 var BAIXA='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>';
-function turmaDoEndereco(){var h=(location.hash+location.search).toLowerCase();return /5b|t=b/.test(h)?"B":"A"}
+function turmaDoEndereco(){var h=(location.hash+location.search).toLowerCase();return /5b|t=b/.test(h)?"B":/5a|t=a/.test(h)?"A":null}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 
+function escolha(){
+  T=null; document.querySelector(".topo").style.display="none"; document.title="Álbum da Turma · Nível 5 · Formatura 2026";
+  app.innerHTML='<div class="esc"><div class="et entra"><img src="brasao.png" alt="" width="92"><span class="selo">Formatura 2026 · Renovação Kids</span><h1>Álbum da <em>Turma</em></h1><p>Qual é a turma do seu formando?</p></div>'+
+   ["A","B"].map(function(t,i){return '<button class="ec" data-vai="'+t+'" style="animation-delay:'+(.25+i*.15)+'s"><img src="f/'+t.toLowerCase()+'/v/'+D.capa[t]+'.jpg" alt=""><span><b>Nível 5'+t+'</b><i>Abrir o álbum '+SETA+'</i></span></button>'}).join("")+'</div>';
+}
 function monta(t){
+  if(!t){escolha();return}
+  document.querySelector(".topo").style.display="";
   T=t; var tl=t.toLowerCase(), o=t==="A"?"B":"A", ol=o.toLowerCase(), h="", fotos=[], n=0;
   document.querySelectorAll(".topo button").forEach(function(b){b.classList.toggle("on",b.dataset.t===t)});
   document.title="Álbum da Turma · Nível 5"+t+" · Formatura 2026";
@@ -195,6 +212,7 @@ function monta(t){
 
 function trocar(t,rola){
   if(t===T) return;
+  if(!t){ monta(null); return; }
   app.classList.add("troca");
   setTimeout(function(){ history.replaceState(null,"","#5"+t.toLowerCase()); monta(t); scrollTo(0,0); app.classList.remove("troca"); },350);
 }
